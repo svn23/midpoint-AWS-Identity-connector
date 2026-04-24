@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    AWS Identity Center SCIM Connector - midPoint Resource Configuration
+    ====================================================================
+    Copy this file into midPoint and update the values marked with <<<
+    Import via: midPoint → Resources → Import Resource → Upload XML
+-->
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:mr="http://prism.evolveum.com/xml/ns/public/matching-rule-3">
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         BASIC RESOURCE INFO
+         ════════════════════════════════════════════════════════════════════ -->
+    <name>AWS Identity Center (SCIM)</name>
+    <description>AWS IAM Identity Center via SCIM 2.0 - Provisioned by midPoint</description>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         CONNECTOR REFERENCE
+         Update connectorRef oid after importing connector JAR into midPoint
+         Go: Configuration → Repository Objects → Connectors → find ScimConnector → copy OID
+         ════════════════════════════════════════════════════════════════════ -->
+    <connectorRef type="ConnectorType">
+        <filter>
+            <q:equal>
+                <q:path>connectorType</q:path>
+                <q:value>com.connector.scim.connector.ScimConnector</q:value>
+            </q:equal>
+        </filter>
+    </connectorRef>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         CONNECTOR CONFIGURATION
+         ════════════════════════════════════════════════════════════════════ -->
+    <connectorConfiguration xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:configurationProperties>
+
+            <!-- <<< REQUIRED: Your SCIM endpoint from Identity Center >>> -->
+            <scimEndpoint>https://scim.ap-south-1.amazonaws.com/71f3ddca-d0e1-7005-9653-d59836bae307/scim/v2</scimEndpoint>
+
+            <!-- SCIM version - always v2 for AWS -->
+            <scimVersion>v2</scimVersion>
+
+            <!-- Authentication type: BEARER_TOKEN | BASIC | OAUTH2 -->
+            <authenticationType>BEARER_TOKEN</authenticationType>
+
+            <!-- <<< REQUIRED: Your access token from Identity Center >>> -->
+            <bearerToken>
+                <clearValue>YOUR_ACCESS_TOKEN_HERE</clearValue>
+            </bearerToken>
+
+            <!-- Leave these blank for AWS Identity Center -->
+            <clientId/>
+            <loginUrl/>
+            <grantType>client_credentials</grantType>
+
+            <!-- Connection settings -->
+            <connectionTimeout>30000</connectionTimeout>
+            <readTimeout>60000</readTimeout>
+            <maxRetries>3</maxRetries>
+            <pageSize>100</pageSize>
+
+            <!-- Proxy - leave blank if not needed -->
+            <proxyHost/>
+            <proxyPort>0</proxyPort>
+
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         SCHEMA HANDLING - USER (ACCOUNT)
+         ════════════════════════════════════════════════════════════════════ -->
+    <schemaHandling>
+        <objectType>
+            <kind>account</kind>
+            <intent>default</intent>
+            <displayName>AWS Identity Center User</displayName>
+            <default>true</default>
+            <objectClass>ri:AccountObjectClass</objectClass>
+
+            <!-- ── Attribute Mappings ────────────────────────────────────── -->
+            <attribute>
+                <ref>icfs:name</ref>
+                <displayName>Username</displayName>
+                <outbound>
+                    <source><path>$user/name</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$user/name</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:givenName</ref>
+                <displayName>First Name</displayName>
+                <outbound>
+                    <source><path>$user/givenName</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$user/givenName</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:familyName</ref>
+                <displayName>Last Name</displayName>
+                <outbound>
+                    <source><path>$user/familyName</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$user/familyName</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:displayName</ref>
+                <displayName>Display Name</displayName>
+                <outbound>
+                    <source><path>$user/fullName</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$user/fullName</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:email</ref>
+                <displayName>Email Address</displayName>
+                <outbound>
+                    <source><path>$user/emailAddress</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$user/emailAddress</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:organization</ref>
+                <displayName>Organization</displayName>
+                <outbound>
+                    <source><path>$user/organization</path></source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:department</ref>
+                <displayName>Department</displayName>
+                <outbound>
+                    <source><path>$user/organizationalUnit</path></source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:title</ref>
+                <displayName>Job Title</displayName>
+                <outbound>
+                    <source><path>$user/title</path></source>
+                </outbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:phoneNumber</ref>
+                <displayName>Phone Number</displayName>
+                <outbound>
+                    <source><path>$user/telephoneNumber</path></source>
+                </outbound>
+            </attribute>
+
+            <!-- Activation (enable/disable user) -->
+            <activation>
+                <administrativeStatus>
+                    <outbound/>
+                    <inbound/>
+                </administrativeStatus>
+            </activation>
+
+            <!-- ── Synchronization Reactions ─────────────────────────────── -->
+            <synchronization>
+                <reaction>
+                    <situation>linked</situation>
+                    <action><handlerUri>http://midpoint.evolveum.com/xml/ns/public/model/action-3#modifyUser</handlerUri></action>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <action><handlerUri>http://midpoint.evolveum.com/xml/ns/public/model/action-3#unlinkAccount</handlerUri></action>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <action><handlerUri>http://midpoint.evolveum.com/xml/ns/public/model/action-3#linkAccount</handlerUri></action>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <action><handlerUri>http://midpoint.evolveum.com/xml/ns/public/model/action-3#addUser</handlerUri></action>
+                </reaction>
+            </synchronization>
+        </objectType>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             GROUP SCHEMA HANDLING
+             ════════════════════════════════════════════════════════════════ -->
+        <objectType>
+            <kind>entitlement</kind>
+            <intent>group</intent>
+            <displayName>AWS Identity Center Group</displayName>
+            <default>true</default>
+            <objectClass>ri:GroupObjectClass</objectClass>
+
+            <attribute>
+                <ref>icfs:name</ref>
+                <displayName>Group Name</displayName>
+                <outbound>
+                    <source><path>$focus/name</path></source>
+                </outbound>
+                <inbound>
+                    <target><path>$focus/name</path></target>
+                </inbound>
+            </attribute>
+
+            <attribute>
+                <ref>ri:members</ref>
+                <displayName>Members</displayName>
+                <fetchStrategy>explicit</fetchStrategy>
+            </attribute>
+        </objectType>
+    </schemaHandling>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         CAPABILITIES
+         ════════════════════════════════════════════════════════════════════ -->
+    <capabilities>
+        <configured xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+            <cap:activation>
+                <cap:status>
+                    <cap:attribute>ri:active</cap:attribute>
+                    <cap:enableValue>true</cap:enableValue>
+                    <cap:disableValue>false</cap:disableValue>
+                </cap:status>
+            </cap:activation>
+        </configured>
+    </capabilities>
+
+</resource>
