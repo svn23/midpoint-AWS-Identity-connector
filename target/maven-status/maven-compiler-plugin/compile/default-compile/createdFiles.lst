@@ -1,4 +1,0 @@
-com\connector\scim\client\ScimClient.class
-com\connector\scim\connector\ScimConfiguration.class
-com\connector\scim\connector\ScimConnector.class
-com\connector\scim\util\ScimObjectBuilder.class
